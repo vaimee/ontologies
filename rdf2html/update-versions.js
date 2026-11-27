@@ -21,14 +21,6 @@ const ontologies = [
         file: 'pac/pac.ttl',
         versionIri: `https://onto.vaimee.com/pac/${version}#`,
     },
-    {
-        file: 'msg/msg.ttl',
-        versionIri: `https://onto.vaimee.com/msg/${version}#`,
-    },
-    {
-        file: 'users/users.ttl',
-        versionIri: `https://onto.vaimee.com/users/${version}#`,
-    },
 ];
 
 ontologies.forEach(({ file, versionIri }) => {
