@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The VAIMEE mark in white, for use on the navy bar and footer. Same geometry as ICON_VAIMEE.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">
+  <polygon fill="#ffffff" points="853.73 494.11 598.55 641.52 343.27 494.11 343.27 199.35 598.55 51.94 853.73 199.35 853.73 494.11"/>
+  <polygon fill="#ffffff" fill-opacity="0.78" points="598.79 844.9 122 568.41 122 874.42 598.79 1150.93 1075 874.71 1075 568.63 598.79 844.9"/>
+</svg>

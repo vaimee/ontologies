@@ -1,8 +1,6 @@
 .git
 .github
 .idea
-!public/
-public/*
-!public/ICON_VAIMEE.svg
+public/
 rdf2html/node_modules
 rdf2html/package-lock.json

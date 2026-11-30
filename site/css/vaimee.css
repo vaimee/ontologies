@@ -1,0 +1,69 @@
+/* ==========================================================================
+   VAIMEE brand tokens.
+
+   Colours from the logo: navy #0f3e65, cyan #10b1d8.
+   Load fonts/fonts.css alongside this file.
+   ========================================================================== */
+
+:root {
+  /* text */
+  --ink:        #0b1f33;   /* body text */
+  --body-2:     #3c5772;
+  --muted:      #55708a;   /* secondary text */
+  --subtle:     #8ba0b3;   /* tertiary text, placeholders */
+
+  /* brand */
+  --navy:       #0f3e65;   /* primary */
+  --navy-deep:  #082a47;   /* dark sections, primary hover */
+  --cyan:       #10b1d8;   /* accent */
+  --cyan-hover: #35c3e6;
+  --cyan-deep:  #0a8fb3;   /* links, eyebrows */
+  --cyan-soft:  #e3f4fa;   /* tinted fills */
+  --cyan-pale:  #7fd8ef;
+  --on-navy:    #a9cfe0;   /* body text on navy */
+
+  /* surfaces */
+  --white:      #ffffff;
+  --mist:       #f3f6f9;   /* light section background */
+  --sky:        #f6fbfd;
+  --line:       #dbe4ec;   /* borders */
+  --line-soft:  #eef2f6;
+
+  /* type */
+  --font-display: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body:    'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:    'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* geometry: square-ish corners, not pills */
+  --radius:    10px;
+  --radius-sm: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Page footer, shared by every page.
+   -------------------------------------------------------------------------- */
+footer { background: var(--navy); padding: 56px 0 0; }
+.footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.footer-top {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px; padding-bottom: 40px; align-items: start;
+}
+.footer-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  color: var(--white); margin-bottom: 12px;
+}
+.footer-tagline { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; max-width: 46ch; }
+.footer-links { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.footer-links a { color: var(--cyan-pale); text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.1); padding: 20px 0;
+  display: flex; justify-content: flex-start; align-items: center;
+}
+.footer-copy { font-size: 12px; color: rgba(255,255,255,0.45); font-family: var(--font-mono); line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .footer-inner { padding: 0 20px; }
+  .footer-top { grid-template-columns: 1fr; gap: 28px; }
+}
