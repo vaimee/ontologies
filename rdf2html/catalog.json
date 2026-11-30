@@ -1,0 +1,23 @@
+{
+  "_comment": "Landing page groups. 'ontologies' lists top-level folder names; titles, abstracts, versions and counts come from the .ttl files. Ontologies in no group are listed under 'Other ontologies' with a build warning.",
+  "groups": [
+    {
+      "id": "agora",
+      "title": "Agorà",
+      "summary": "Agorà is VAIMEE's precision-agriculture platform. These ontologies describe what it monitors (weather, crops, soil and irrigation) and the weather data services it can call.",
+      "ontologies": ["agora", "weatherapi"]
+    },
+    {
+      "id": "harmoni",
+      "title": "HARMONI",
+      "summary": "HARMONI is an EU research project on NaTech risk: natural hazards, such as floods, that trigger technological accidents. This ontology maps the data sources available to each of the project's six use cases.",
+      "ontologies": ["harmoni"]
+    },
+    {
+      "id": "core",
+      "title": "Core building blocks",
+      "summary": "General-purpose models reused across VAIMEE platforms: finite-state machines for software agents, and the Producer–Aggregator–Consumer (PAC) pattern for applications built on SEPA.",
+      "ontologies": ["fsm", "pac"]
+    }
+  ]
+}

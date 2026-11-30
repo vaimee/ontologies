@@ -11,7 +11,7 @@
     owl:versionIRI <http://onto.vaimee.com/agora/api/0.2.0> ;
     owl:versionInfo "0.2.0" ;
     dcterms:title "Agorà Weather APIs"@en ;
-    dcterms:abstract "Catalogue of the weather data APIs Agorà can use (ARPAE, KNMI, Meteostat, Open-Meteo, OpenWeather), with their coverage areas, quality of service and type of data (forecast or historical)."@en ;
+    dcterms:abstract "Catalogue of the weather data APIs Agorà can use, with their coverage areas, quality of service and type of data (forecast or historical)."@en ;
     dcterms:description "For a given location and type of data, the Agorà weather agent chooses which API to call. The candidates are the local APIs whose coverage area contains the location, plus every global API. They are ranked by quality of service, from 0 to 1, where a higher value is preferred."@en ;
     dcterms:creator "Bita Alaee" .
 
@@ -29,7 +29,7 @@ dcterms:creator a owl:AnnotationProperty .
 :label a owl:AnnotationProperty ;
     rdfs:subPropertyOf rdfs:label ;
     rdfs:label "label"@en ;
-    rdfs:comment "The name the weather agent uses for an API, for example ARPAE. A specialisation of rdfs:label, so generic tools still read it as a name."@en .
+    rdfs:comment "The name the weather agent uses for an API, for example ARPAE. Sub-property of rdfs:label."@en .
 
 
 #################################################################

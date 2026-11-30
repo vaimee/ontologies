@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const sttl = require('sttl');
 const urdf = require('urdf');
+const { describe, buildSite } = require('./site');
 
 const repoRoot = path.resolve(__dirname, '..');
 const siteRoot = path.join(repoRoot, 'public');
@@ -9,6 +10,7 @@ const templateURI = 'http://vaimee.com/template#ontology';
 const ontologySourcePattern = /\.ttl$/;
 
 const tpl = fs.readFileSync(path.join(__dirname, 'vaimee.rq'), 'utf-8');
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'catalog.json'), 'utf-8'));
 
 sttl.register(tpl);
 sttl.connect(q => {
@@ -30,7 +32,7 @@ const promiseChain = ontologies.reduce((p, ontology) => {
 }, Promise.resolve());
 
 promiseChain
-    .then(() => buildSite(ontologies))
+    .then(() => buildSite({ repoRoot, siteRoot, ontologies, catalog, prefixes: collectPrefixes(ontologies) }))
     .then(() => console.log('Static site generated in', path.relative(repoRoot, siteRoot)))
     .catch((e) => {
         console.error('Error while rendering ontology documentation:', e);
@@ -45,6 +47,11 @@ function render(ontology) {
     .then(() => sttl.callTemplate(templateURI))
     .then(html => fs.writeFileSync(ontology.html, html))
     .then(_ => console.log('File', path.relative(repoRoot, ontology.html), 'generated'))
+    .then(() => describe(urdf, ontology, iri => ownerOf(iri) === ontology))
+    .then(({ version, terms }) => {
+        ontology.version = version;
+        ontology.terms = terms;
+    })
     .catch((e) => {
         console.error('Error while rendering ' + path.relative(repoRoot, ontology.source) + ': ' + e);
         process.exitCode = 1;
@@ -54,7 +61,7 @@ function render(ontology) {
 function findOntologies(root) {
     return fs.readdirSync(root, { withFileTypes: true })
         .filter(entry => entry.isDirectory())
-        .filter(entry => !entry.name.startsWith('.') && entry.name !== 'rdf2html' && entry.name !== 'public')
+        .filter(entry => !entry.name.startsWith('.') && !['rdf2html', 'public', 'site'].includes(entry.name))
         .flatMap(entry => {
             const dir = path.join(root, entry.name);
             return fs.readdirSync(dir)
@@ -193,282 +200,43 @@ function literal(value) {
     return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
-function escapeHtml(value) {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+// Which catalogued ontology a term belongs to: the one whose IRI is the longest
+// prefix of the term's IRI. agora.ttl mentions api:WeatherAPI, but
+// http://onto.vaimee.com/agora/api# is a longer match than
+// http://onto.vaimee.com/agora#, so the term is counted for Weather APIs,
+// not for Agorà. Terms of reused vocabularies (sosa:, dcat:) match no ontology
+// and are not counted.
+function ownerOf(iri) {
+    let owner = null;
+    let ownerLength = -1;
 
-function buildSite(ontologies) {
-    const preservedAssets = preserveAssets(['ICON_VAIMEE.svg']);
+    ontologies.forEach(ontology => {
+        const base = ontology.namespace.replace(/[#/]+$/, '');
+        const boundary = iri.charAt(base.length);
 
-    fs.rmSync(siteRoot, { recursive: true, force: true });
-    fs.mkdirSync(siteRoot, { recursive: true });
-
-    preservedAssets.forEach(asset => fs.writeFileSync(path.join(siteRoot, asset.name), asset.content));
-    ontologies.forEach(ontology => copyDirectory(path.dirname(ontology.source), path.join(siteRoot, ontology.name)));
-    fs.writeFileSync(path.join(siteRoot, 'index.html'), renderIndex(ontologies));
-}
-
-function preserveAssets(assetNames) {
-    return assetNames
-        .map(name => {
-            const filePath = path.join(siteRoot, name);
-
-            if (!fs.existsSync(filePath)) {
-                return null;
-            }
-
-            return {
-                name,
-                content: fs.readFileSync(filePath)
-            };
-        })
-        .filter(Boolean);
-}
-
-function copyDirectory(source, target) {
-    fs.mkdirSync(target, { recursive: true });
-
-    fs.readdirSync(source, { withFileTypes: true }).forEach(entry => {
-        const sourcePath = path.join(source, entry.name);
-        const targetPath = path.join(target, entry.name);
-
-        if (entry.isDirectory()) {
-            copyDirectory(sourcePath, targetPath);
-            return;
+        if (iri.startsWith(base) && (boundary === '#' || boundary === '/') && base.length > ownerLength) {
+            owner = ontology;
+            ownerLength = base.length;
         }
-
-        fs.copyFileSync(sourcePath, targetPath);
     });
+
+    return owner;
 }
 
-function renderIndex(ontologies) {
-    const links = ontologies
-        .map(ontology => {
-            const href = `${ontology.name}/${path.basename(ontology.html)}`;
-            return `                    <li>
-                        <article class="ontology-card">
-                            <a href="${href}">
-                            <span class="card-title">${escapeHtml(ontology.title)}</span>
-                            <span class="card-abstract">${escapeHtml(ontology.abstract)}</span>
-                            <span class="card-action">Open documentation</span>
-                            </a>
-                            <iframe class="ontology-graph" title="${escapeHtml(ontology.title)} graph visualization" data-webvowl-path="${escapeHtml(ontology.publicSource)}" loading="lazy"></iframe>
-                        </article>
-                    </li>`;
-        })
-        .join('\n');
+// Namespace -> prefix, from the @prefix lines of every ontology, so search
+// results can show "api:qos" instead of a full IRI. Named prefixes win over
+// the empty ":" prefix, which is replaced by the folder name.
+function collectPrefixes(ontologies) {
+    const prefixes = new Map();
+    const declaration = /@prefix\s+([\w-]*):\s*<([^>]+)>\s*\./g;
 
-    return `<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" href="ICON_VAIMEE.svg" type="image/svg+xml">
-        <title>VAIMEE Ontologies</title>
-        <style>
-            :root {
-                --vaimee-cyan: #10B1D8;
-                --vaimee-blue: #0F3E65;
-                --surface: #ffffff;
-                --muted: #5c7184;
-            }
+    ontologies.forEach(ontology => {
+        const ttl = fs.readFileSync(ontology.source, 'UTF-8');
+        for (const [, prefix, namespace] of ttl.matchAll(declaration)) {
+            if (prefix) prefixes.set(namespace, prefix);
+            else if (!prefixes.has(namespace)) prefixes.set(namespace, ontology.name);
+        }
+    });
 
-            * {
-                box-sizing: border-box;
-            }
-
-            body {
-                min-height: 100vh;
-                margin: 0;
-                font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-                color: var(--vaimee-blue);
-                background:
-                    radial-gradient(circle at top right, rgba(16, 177, 216, 0.28), transparent 34rem),
-                    linear-gradient(135deg, #f7fcff 0%, #eef8fb 48%, #ffffff 100%);
-            }
-
-            main {
-                width: min(1120px, calc(100% - 2rem));
-                margin: 0 auto;
-                padding: 4rem 0;
-            }
-
-            .hero {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
-                gap: 3rem;
-                align-items: center;
-                padding: 3rem;
-                border: 1px solid rgba(16, 177, 216, 0.24);
-                border-radius: 2rem;
-                background: rgba(255, 255, 255, 0.82);
-                box-shadow: 0 24px 80px rgba(15, 62, 101, 0.12);
-                backdrop-filter: blur(14px);
-            }
-
-            .logo {
-                width: min(220px, 36vw);
-                height: auto;
-            }
-
-            .eyebrow {
-                margin: 0 0 1rem;
-                color: var(--vaimee-cyan);
-                font-size: 0.82rem;
-                font-weight: 800;
-                letter-spacing: 0.16em;
-                text-transform: uppercase;
-            }
-
-            h1 {
-                max-width: 760px;
-                margin: 0;
-                font-size: clamp(2.6rem, 7vw, 5.6rem);
-                line-height: 0.95;
-                letter-spacing: -0.06em;
-            }
-
-            .summary {
-                max-width: 640px;
-                margin: 1.5rem 0 0;
-                color: var(--muted);
-                font-size: 1.12rem;
-                line-height: 1.7;
-            }
-
-            .catalog {
-                margin-top: 2rem;
-                padding: 0;
-                list-style: none;
-                display: grid;
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .ontology-card {
-                display: grid;
-                grid-template-rows: auto 32rem;
-                min-height: 100%;
-                overflow: hidden;
-                border: 1px solid rgba(15, 62, 101, 0.12);
-                border-radius: 1.25rem;
-                background: var(--surface);
-                box-shadow: 0 14px 36px rgba(15, 62, 101, 0.08);
-                transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-            }
-
-            .ontology-card:hover,
-            .ontology-card:focus-within {
-                border-color: var(--vaimee-cyan);
-                box-shadow: 0 20px 48px rgba(16, 177, 216, 0.2);
-                transform: translateY(-3px);
-            }
-
-            .ontology-graph {
-                width: 100%;
-                height: 100%;
-                border: 0;
-                border-top: 1px solid rgba(15, 62, 101, 0.1);
-                background: #18202a;
-            }
-
-            .catalog a {
-                display: block;
-                padding: 1.35rem;
-                color: var(--vaimee-blue);
-                text-decoration: none;
-                font-size: 1.15rem;
-                font-weight: 800;
-            }
-
-            .card-title,
-            .card-abstract,
-            .card-action {
-                display: block;
-            }
-
-            .card-title {
-                font-size: 1.15rem;
-                font-weight: 800;
-            }
-
-            .card-abstract {
-                margin-top: 0.85rem;
-                color: var(--muted);
-                font-size: 0.95rem;
-                font-weight: 500;
-                line-height: 1.55;
-            }
-
-            .card-action {
-                margin-top: 1.5rem;
-                color: var(--vaimee-cyan);
-                font-size: 0.82rem;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 0.08em;
-            }
-
-            footer {
-                margin-top: 3rem;
-                padding: 1.25rem 0 0;
-                color: var(--muted);
-                font-size: 0.9rem;
-                line-height: 1.6;
-                text-align: center;
-            }
-
-            @media (max-width: 720px) {
-                main {
-                    padding: 1rem 0;
-                }
-
-                .hero {
-                    grid-template-columns: 1fr;
-                    gap: 2rem;
-                    padding: 1.5rem;
-                }
-
-                .logo {
-                    width: 160px;
-                    order: -1;
-                }
-
-                .ontology-graph {
-                    height: 22rem;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <main>
-            <section class="hero" aria-labelledby="page-title">
-                <div>
-                    <p class="eyebrow">VAIMEE semantic resources</p>
-                    <h1 id="page-title">Ontology documentation</h1>
-                    <p class="summary">Browse the generated HTML documentation for the ontologies maintained in this repository.</p>
-                </div>
-                <img class="logo" src="ICON_VAIMEE.svg" alt="VAIMEE">
-            </section>
-            <ul class="catalog" aria-label="Ontologies">
-${links}
-            </ul>
-            <footer>Copyright © 2026 VAIMEE srl – Via Adelaide Ristori 11, 40127, Bologna, Italy – CF/PIVA: 03859291209 – REA: BO-551672</footer>
-        </main>
-        <script>
-            var webvowlBaseUrl = window.WEBVOWL_BASE_URL || 'https://service.tib.eu/webvowl/';
-
-            document.querySelectorAll('[data-webvowl-path]').forEach(function (frame) {
-                var ontologyUrl = new URL(frame.dataset.webvowlPath, window.location.href).href;
-                frame.src = webvowlBaseUrl + '#iri=' + encodeURIComponent(ontologyUrl);
-            });
-        </script>
-    </body>
-</html>
-`;
+    return prefixes;
 }
