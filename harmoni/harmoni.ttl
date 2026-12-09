@@ -1,28 +1,35 @@
-@prefix : <http://harmoni-project.eu/ontology#> .
+@prefix harmoni: <http://harmoni-project.eu/ontology#> .
+
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix harmoni: <http://harmoni-project.eu/ontology#> .
-@base <http://harmoni-project.eu/ontology> .
 
 <http://harmoni-project.eu/ontology> rdf:type owl:Ontology ;
-                                      owl:versionIRI <http://harmoni-project.eu/ontology/1.0.0> ;
+                                      owl:versionIRI <http://harmoni-project.eu/ontology/1.1.0> ;
                                       dcterms:abstract "Taxonomy of data sources for the HARMONI project, mapping open-access and institutional datasets, catalogues and services to use cases, hazards, publishers, data type families and access conditions."@en ;
-                                      dcterms:created "2026-06-24" ;
+                                      dcterms:created "2026-06-24"^^xsd:date ;
+                                      dcterms:contributor "Luca Roffia" ,
+                                                          "Bita Alaee" ;
                                       dcterms:creator "VAIMEE" ;
-                                      dcterms:description "Taxonomy of data type families relevant to HARMONI project, with the open-access and institutional data sources mapped to each of the six HARMONI use cases, their publishers, thematic classification and access conditions. Supports Figure 6.1 of Deliverable D1.1 and provides the initial structure for the HARMONI Knowledge Graph developed in T1.4."@en ;
+                                      dcterms:description "Taxonomy of data type families relevant to the HARMONI project, with the open-access and institutional data sources mapped to each of the six HARMONI use cases, their publishers, thematic classification and access conditions. Supports Section 5.5 of Deliverable D1.1 and provides the initial structure for the HARMONI Knowledge Graph developed in T1.4."@en ;
+                                      dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+                                      dcterms:source "HARMONI Deliverable D1.1, Section 5.5"@en ;
                                       dcterms:title "HARMONI Data Source Ontology"@en ;
-                                      owl:versionInfo "1.0.0" .
+                                      owl:versionInfo "1.1.0" .
 
 #################################################################
 #    Annotation properties
 #################################################################
+
+###  http://purl.org/dc/terms/contributor
+dcterms:contributor rdf:type owl:AnnotationProperty .
+
 
 ###  http://purl.org/dc/terms/created
 dcterms:created rdf:type owl:AnnotationProperty .
@@ -35,6 +42,16 @@ dcterms:creator rdf:type owl:AnnotationProperty .
 ###  http://purl.org/dc/terms/description
 dcterms:description rdf:type owl:AnnotationProperty ;
                     rdfs:label "description"@en .
+
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty ;
+                rdfs:label "license"@en .
+
+
+###  http://purl.org/dc/terms/source
+dcterms:source rdf:type owl:AnnotationProperty ;
+               rdfs:label "source"@en .
 
 
 ###  http://purl.org/dc/terms/title
@@ -62,6 +79,11 @@ foaf:homepage rdf:type owl:AnnotationProperty ;
               rdfs:label "homepage"@en .
 
 
+###  http://xmlns.com/foaf/0.1/name
+foaf:name rdf:type owl:AnnotationProperty ;
+          rdfs:label "name"@en .
+
+
 #################################################################
 #    Object Properties
 #################################################################
@@ -70,6 +92,7 @@ foaf:homepage rdf:type owl:AnnotationProperty ;
 harmoni:addressesHazard rdf:type owl:ObjectProperty ;
                         rdfs:domain harmoni:UseCase ;
                         rdfs:range harmoni:Hazard ;
+                        rdfs:comment "Links a use case to a hazard within its scope."@en ;
                         rdfs:label "addresses hazard"@en .
 
 
@@ -77,7 +100,7 @@ harmoni:addressesHazard rdf:type owl:ObjectProperty ;
 harmoni:hasAccessTier rdf:type owl:ObjectProperty ;
                       rdfs:domain dcat:Resource ;
                       rdfs:range harmoni:AccessTier ;
-                      rdfs:comment "States the access and licensing condition of a data source, so that open, partially open and institutional sources can be distinguished."@en ;
+                      rdfs:comment "States the access and licensing condition of a data source."@en ;
                       rdfs:label "has access tier"@en .
 
 
@@ -89,12 +112,12 @@ harmoni:relevantToHazard rdf:type owl:ObjectProperty ;
                          rdfs:label "relevant to hazard"@en .
 
 
-###  http://harmoni-project.eu/ontology#usedInUseCase
-harmoni:usedInUseCase rdf:type owl:ObjectProperty ;
-                      rdfs:domain dcat:Resource ;
-                      rdfs:range harmoni:UseCase ;
-                      rdfs:comment "Links a data source to a HARMONI use case in which it is used."@en ;
-                      rdfs:label "used in use case"@en .
+###  http://harmoni-project.eu/ontology#relevantToUseCase
+harmoni:relevantToUseCase rdf:type owl:ObjectProperty ;
+                          rdfs:domain dcat:Resource ;
+                          rdfs:range harmoni:UseCase ;
+                          rdfs:comment "Relates a data resource to a HARMONI use case for which it has been identified as potentially relevant."@en ;
+                          rdfs:label "relevant to use case"@en .
 
 
 ###  http://purl.org/dc/terms/isPartOf
@@ -154,29 +177,33 @@ dcat:theme rdf:type owl:ObjectProperty ;
 
 ###  http://harmoni-project.eu/ontology#AccessTier
 harmoni:AccessTier rdf:type owl:Class ;
-                   rdfs:comment "Access and licensing condition of a data source, following the verification criteria of Section 6.2.8 of D1.1."@en ;
+                   rdfs:comment "Access and licensing condition of a data source, following the verification criteria of Section 5.5 of D1.1."@en ;
                    rdfs:label "access tier"@en .
 
 
 ###  http://harmoni-project.eu/ontology#Country
 harmoni:Country rdf:type owl:Class ;
                 rdfs:subClassOf harmoni:Region ;
+                rdfs:comment "A country in which a HARMONI use case is situated or for which a data source is published."@en ;
                 rdfs:label "country"@en .
 
 
 ###  http://harmoni-project.eu/ontology#Hazard
 harmoni:Hazard rdf:type owl:Class ;
+               rdfs:comment "A natural or technological hazard addressed by the HARMONI use cases."@en ;
                rdfs:label "hazard"@en .
 
 
 ###  http://harmoni-project.eu/ontology#NaturalHazard
 harmoni:NaturalHazard rdf:type owl:Class ;
                       rdfs:subClassOf harmoni:Hazard ;
+                      rdfs:comment "A hazard of natural origin, such as a flood, wildfire or earthquake."@en ;
                       rdfs:label "natural hazard"@en .
 
 
 ###  http://harmoni-project.eu/ontology#Region
 harmoni:Region rdf:type owl:Class ;
+               rdfs:subClassOf dcterms:Location ;
                rdfs:comment "Geographic coverage of a data source or use case."@en ;
                rdfs:label "region"@en .
 
@@ -191,13 +218,19 @@ harmoni:SubRegion rdf:type owl:Class ;
 ###  http://harmoni-project.eu/ontology#TechnologicalHazard
 harmoni:TechnologicalHazard rdf:type owl:Class ;
                             rdfs:subClassOf harmoni:Hazard ;
+                            rdfs:comment "A hazard originating from industrial or technological systems, such as an industrial accident; in HARMONI, typically triggered by a natural hazard (NaTech)."@en ;
                             rdfs:label "technological hazard"@en .
 
 
 ###  http://harmoni-project.eu/ontology#UseCase
 harmoni:UseCase rdf:type owl:Class ;
-                rdfs:comment "A HARMONI study case as defined in Chapter 5 of D1.1."@en ;
+                rdfs:comment "A HARMONI use case as defined in Chapter 5 of D1.1."@en ;
                 rdfs:label "use case"@en .
+
+
+###  http://purl.org/dc/terms/Location
+dcterms:Location rdf:type owl:Class ;
+                 rdfs:label "location"@en .
 
 
 ###  http://www.w3.org/2004/02/skos/core#Concept
@@ -260,7 +293,7 @@ harmoni:AEMETFireWeatherIndex rdf:type owl:NamedIndividual ,
                                        dcat:Dataset ;
                               harmoni:hasAccessTier harmoni:OpenAccess ;
                               harmoni:relevantToHazard harmoni:Wildfire ;
-                              harmoni:usedInUseCase harmoni:UC1 ;
+                              harmoni:relevantToUseCase harmoni:UC1 ;
                               dcterms:publisher harmoni:AEMET ;
                               dcterms:spatial harmoni:Spain ;
                               dcat:theme harmoni:WildfireFireWeather ;
@@ -271,7 +304,7 @@ harmoni:AEMETFireWeatherIndex rdf:type owl:NamedIndividual ,
 harmoni:AEMETObservations rdf:type owl:NamedIndividual ,
                                    dcat:Dataset ;
                           harmoni:hasAccessTier harmoni:OpenAccess ;
-                          harmoni:usedInUseCase harmoni:UC1 ;
+                          harmoni:relevantToUseCase harmoni:UC1 ;
                           dcterms:publisher harmoni:AEMET ;
                           dcterms:spatial harmoni:Spain ;
                           dcat:theme harmoni:MeteoObsForecast ;
@@ -282,7 +315,6 @@ harmoni:AEMETObservations rdf:type owl:NamedIndividual ,
 harmoni:AEMETOpenData rdf:type owl:NamedIndividual ,
                                dcat:DataService ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
-                      harmoni:usedInUseCase harmoni:UC1 ;
                       dcterms:publisher harmoni:AEMET ;
                       dcterms:spatial harmoni:Spain ;
                       dcat:servesDataset harmoni:AEMETFireWeatherIndex ,
@@ -303,19 +335,19 @@ harmoni:AFADEarthquakeCatalogue rdf:type owl:NamedIndividual ,
                                          dcat:Dataset ;
                                 harmoni:hasAccessTier harmoni:OpenAccess ;
                                 harmoni:relevantToHazard harmoni:Earthquake ;
-                                harmoni:usedInUseCase harmoni:UC2 ;
+                                harmoni:relevantToUseCase harmoni:UC2 ;
                                 dcterms:publisher harmoni:AFAD ;
                                 dcterms:spatial harmoni:Turkiye ;
                                 dcat:theme harmoni:SeismicGroundMotion ;
-                                dcterms:title "AFAD national Earthquake Catalogue"@en ;
+                                dcterms:title "AFAD National Earthquake Catalogue"@en ;
                                 dcat:landingPage <https://deprem.afad.gov.tr/> .
 
 
 ###  http://harmoni-project.eu/ontology#ANAR
 harmoni:ANAR rdf:type owl:NamedIndividual ,
                       foaf:Organization ;
-             rdfs:label "ANAR, National Administration Romanian Waters"@en ;
-             foaf:homepage <https://www.rowater.ro/> .
+             rdfs:label "ANAR, Romanian Waters National Administration"@en ;
+             foaf:homepage <https://rowater.ro/> .
 
 
 ###  http://harmoni-project.eu/ontology#ANM
@@ -330,8 +362,7 @@ harmoni:ANMMonitoringNetwork rdf:type owl:NamedIndividual ,
                                       dcat:Dataset ;
                              harmoni:hasAccessTier harmoni:OpenAccess ;
                              harmoni:relevantToHazard harmoni:Flood ;
-                             harmoni:usedInUseCase harmoni:UC3 ;
-                             dcterms:isPartOf harmoni:INSPIREGeoportal ;
+                             harmoni:relevantToUseCase harmoni:UC3 ;
                              dcterms:publisher harmoni:ANM ;
                              dcterms:spatial harmoni:Romania ;
                              dcat:theme harmoni:MeteoObsForecast ;
@@ -342,6 +373,7 @@ harmoni:ANMMonitoringNetwork rdf:type owl:NamedIndividual ,
 harmoni:AirQualityAtmosphere rdf:type owl:NamedIndividual ,
                                       skos:Concept ;
                              skos:inScheme harmoni:DataFamilyScheme ;
+                             skos:topConceptOf harmoni:DataFamilyScheme ;
                              skos:definition "Air quality forecasts and reanalyses, smoke and atmospheric transport."@en ;
                              skos:prefLabel "atmospheric composition and air quality"@en .
 
@@ -357,7 +389,6 @@ harmoni:Bayrakli rdf:type owl:NamedIndividual ,
 harmoni:C3S rdf:type owl:NamedIndividual ,
                      dcat:Catalog ;
             harmoni:hasAccessTier harmoni:OpenAccess ;
-            dcterms:isPartOf harmoni:CopernicusProgramme ;
             dcterms:publisher harmoni:ECMWF ;
             dcterms:spatial harmoni:Global ;
             dcat:dataset harmoni:C3SSeasonalForecast ,
@@ -371,7 +402,7 @@ harmoni:C3S rdf:type owl:NamedIndividual ,
 harmoni:C3SSeasonalForecast rdf:type owl:NamedIndividual ,
                                      dcat:Dataset ;
                             harmoni:hasAccessTier harmoni:OpenAccess ;
-                            harmoni:usedInUseCase harmoni:UC3 ;
+                            harmoni:relevantToUseCase harmoni:UC3 ;
                             dcterms:publisher harmoni:ECMWF ;
                             dcterms:spatial harmoni:Global ;
                             dcat:theme harmoni:MeteoObsForecast ;
@@ -382,7 +413,6 @@ harmoni:C3SSeasonalForecast rdf:type owl:NamedIndividual ,
 harmoni:CAMS rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             dcterms:isPartOf harmoni:CopernicusProgramme ;
              dcterms:publisher harmoni:ECMWF ;
              dcterms:spatial harmoni:Global ;
              dcat:dataset harmoni:CAMSAirQualityForecast ;
@@ -395,7 +425,7 @@ harmoni:CAMSAirQualityForecast rdf:type owl:NamedIndividual ,
                                         dcat:Dataset ;
                                harmoni:hasAccessTier harmoni:OpenAccess ;
                                harmoni:relevantToHazard harmoni:Wildfire ;
-                               harmoni:usedInUseCase harmoni:UC1 ;
+                               harmoni:relevantToUseCase harmoni:UC1 ;
                                dcterms:publisher harmoni:ECMWF ;
                                dcterms:spatial harmoni:Europe ;
                                dcat:theme harmoni:AirQualityAtmosphere ;
@@ -406,7 +436,6 @@ harmoni:CAMSAirQualityForecast rdf:type owl:NamedIndividual ,
 harmoni:CDSE rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             dcterms:isPartOf harmoni:CopernicusProgramme ;
              dcterms:publisher harmoni:EuropeanCommission ;
              dcterms:spatial harmoni:Global ;
              dcat:dataset harmoni:Sentinel1 ,
@@ -420,13 +449,6 @@ harmoni:CDSE rdf:type owl:NamedIndividual ,
 harmoni:CEMS rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             harmoni:usedInUseCase harmoni:UC1 ,
-                                   harmoni:UC2 ,
-                                   harmoni:UC3 ,
-                                   harmoni:UC4 ,
-                                   harmoni:UC5 ,
-                                   harmoni:UC6 ;
-             dcterms:isPartOf harmoni:CopernicusProgramme ;
              dcterms:publisher harmoni:JRC ;
              dcterms:spatial harmoni:Global ;
              dcat:catalog harmoni:EDO ,
@@ -443,7 +465,6 @@ harmoni:CEMS rdf:type owl:NamedIndividual ,
 harmoni:CLMS rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             dcterms:isPartOf harmoni:CopernicusProgramme ;
              dcterms:publisher harmoni:EEA ;
              dcterms:spatial harmoni:Europe ;
              dcat:dataset harmoni:CORINELandCover ,
@@ -461,7 +482,6 @@ harmoni:CLMS rdf:type owl:NamedIndividual ,
 harmoni:CMEMS rdf:type owl:NamedIndividual ,
                        dcat:Catalog ;
               harmoni:hasAccessTier harmoni:OpenAccess ;
-              dcterms:isPartOf harmoni:CopernicusProgramme ;
               dcterms:publisher harmoni:MercatorOcean ;
               dcterms:spatial harmoni:Global ;
               dcat:dataset harmoni:MedSeaProducts ;
@@ -480,7 +500,7 @@ harmoni:CNAIR rdf:type owl:NamedIndividual ,
 harmoni:CNIG rdf:type owl:NamedIndividual ,
                       foaf:Organization ;
              rdfs:label "CNIG, National Centre for Geographic Information, Spain"@en ;
-             foaf:homepage <https://centrodedescargas.cnig.es/> .
+             foaf:homepage <https://www.cnig.es/> .
 
 
 ###  http://harmoni-project.eu/ontology#CNIGDownloadCentre
@@ -499,11 +519,11 @@ harmoni:CNIGDownloadCentre rdf:type owl:NamedIndividual ,
 harmoni:CORINELandCover rdf:type owl:NamedIndividual ,
                                  dcat:Dataset ;
                         harmoni:hasAccessTier harmoni:OpenAccess ;
-                        harmoni:usedInUseCase harmoni:UC1 ,
-                                              harmoni:UC2 ,
-                                              harmoni:UC3 ,
-                                              harmoni:UC4 ,
-                                              harmoni:UC5 ;
+                        harmoni:relevantToUseCase harmoni:UC1 ,
+                                                  harmoni:UC2 ,
+                                                  harmoni:UC3 ,
+                                                  harmoni:UC4 ,
+                                                  harmoni:UC5 ;
                         dcterms:publisher harmoni:EEA ;
                         dcterms:spatial harmoni:Europe ;
                         dcat:theme harmoni:LandCoverUse ;
@@ -521,6 +541,7 @@ harmoni:CRED rdf:type owl:NamedIndividual ,
 harmoni:ClimateReanalysisProjection rdf:type owl:NamedIndividual ,
                                              skos:Concept ;
                                     skos:inScheme harmoni:DataFamilyScheme ;
+                                    skos:topConceptOf harmoni:DataFamilyScheme ;
                                     skos:definition "Historical reanalysis and seasonal forecasts."@en ;
                                     skos:prefLabel "climate reanalysis and projections"@en .
 
@@ -529,6 +550,7 @@ harmoni:ClimateReanalysisProjection rdf:type owl:NamedIndividual ,
 harmoni:CoastalMarine rdf:type owl:NamedIndividual ,
                                skos:Concept ;
                       skos:inScheme harmoni:DataFamilyScheme ;
+                      skos:topConceptOf harmoni:DataFamilyScheme ;
                       skos:definition "Sea level, sea state, currents and marine environmental monitoring."@en ;
                       skos:prefLabel "coastal and marine data"@en .
 
@@ -537,7 +559,7 @@ harmoni:CoastalMarine rdf:type owl:NamedIndividual ,
 harmoni:CoastalZones rdf:type owl:NamedIndividual ,
                               dcat:Dataset ;
                      harmoni:hasAccessTier harmoni:OpenAccess ;
-                     harmoni:usedInUseCase harmoni:UC2 ;
+                     harmoni:relevantToUseCase harmoni:UC2 ;
                      dcterms:publisher harmoni:EEA ;
                      dcterms:spatial harmoni:Europe ;
                      dcat:theme harmoni:CoastalMarine ;
@@ -564,17 +586,38 @@ harmoni:CopernicusProgramme rdf:type owl:NamedIndividual ,
 harmoni:CriticalInfrastructureInventory rdf:type owl:NamedIndividual ,
                                                  skos:Concept ;
                                         skos:inScheme harmoni:DataFamilyScheme ;
+                                        skos:topConceptOf harmoni:DataFamilyScheme ;
                                         skos:definition "Road and rail networks, electricity networks, water and wastewater networks, and building stock."@en ;
                                         skos:prefLabel "critical infrastructure inventories"@en .
+
+
+###  http://harmoni-project.eu/ontology#DGDighe
+harmoni:DGDighe rdf:type owl:NamedIndividual ,
+                         foaf:Organization ;
+                rdfs:label "Directorate General for Dams and Water Infrastructure, Ministry of Infrastructure and Transport, Italy"@en ;
+                foaf:homepage <https://dgdighe.mit.gov.it/> .
+
+
+###  http://harmoni-project.eu/ontology#DamSafetyMonitoring
+harmoni:DamSafetyMonitoring rdf:type owl:NamedIndividual ,
+                                     skos:Concept ;
+                            skos:inScheme harmoni:DataFamilyScheme ;
+                            skos:topConceptOf harmoni:DataFamilyScheme ;
+                            skos:definition "Dam registries and inventories, deformation and displacement measurements, reservoir levels, and periodic safety assessment records."@en ;
+                            skos:prefLabel "dam safety monitoring"@en .
 
 
 ###  http://harmoni-project.eu/ontology#DataEuropaEU
 harmoni:DataEuropaEU rdf:type owl:NamedIndividual ,
                               dcat:Catalog ;
                      harmoni:hasAccessTier harmoni:OpenAccess ;
-                     harmoni:usedInUseCase harmoni:UC3 ;
                      dcterms:publisher harmoni:PublicationsOfficeEU ;
                      dcterms:spatial harmoni:Europe ;
+                     dcat:dataset harmoni:ANMMonitoringNetwork ,
+                                  harmoni:RomanianElectricityTransmissionNetwork ,
+                                  harmoni:RomanianHydrographyNetwork ,
+                                  harmoni:RomanianRoadTransportNetwork ;
+                     dcterms:description "Official portal for European open data. Since the decommissioning of the INSPIRE Geoportal on 1 July 2026, also the single European entry point for INSPIRE geospatial datasets and metadata."@en ;
                      dcterms:title "data.europa.eu"@en ;
                      dcat:landingPage <https://data.europa.eu/> .
 
@@ -582,7 +625,25 @@ harmoni:DataEuropaEU rdf:type owl:NamedIndividual ,
 ###  http://harmoni-project.eu/ontology#DataFamilyScheme
 harmoni:DataFamilyScheme rdf:type owl:NamedIndividual ,
                                   skos:ConceptScheme ;
-                         skos:definition "Controlled vocabulary of the data type families relevant to NaTech risk management in HARMONI, as listed in Table 6.1 of D1.1."@en ;
+                         skos:hasTopConcept harmoni:AirQualityAtmosphere ,
+                                            harmoni:ClimateReanalysisProjection ,
+                                            harmoni:CoastalMarine ,
+                                            harmoni:CriticalInfrastructureInventory ,
+                                            harmoni:DamSafetyMonitoring ,
+                                            harmoni:DroughtVegetation ,
+                                            harmoni:HistoricalDisasterRecords ,
+                                            harmoni:HydroObsFloodForecast ,
+                                            harmoni:IndustrialAccidentRecords ,
+                                            harmoni:LandCoverUse ,
+                                            harmoni:MeteoObsForecast ,
+                                            harmoni:OnDemandTacticalSAR ,
+                                            harmoni:OperationalDisasterMapping ,
+                                            harmoni:PopulationDemographics ,
+                                            harmoni:SeismicGroundMotion ,
+                                            harmoni:SpaceborneEarthObservation ,
+                                            harmoni:TopographyElevation ,
+                                            harmoni:WildfireFireWeather ;
+                         skos:definition "Controlled vocabulary of the data type families relevant to NaTech risk management in HARMONI, as listed in Section 5.5 of D1.1."@en ;
                          skos:prefLabel "HARMONI data type family scheme"@en .
 
 
@@ -596,6 +657,7 @@ harmoni:Drought rdf:type owl:NamedIndividual ,
 harmoni:DroughtVegetation rdf:type owl:NamedIndividual ,
                                    skos:Concept ;
                           skos:inScheme harmoni:DataFamilyScheme ;
+                          skos:topConceptOf harmoni:DataFamilyScheme ;
                           skos:definition "Drought indicators, vegetation condition and fire-risk drivers."@en ;
                           skos:prefLabel "drought and vegetation status"@en .
 
@@ -611,7 +673,6 @@ harmoni:ECMWF rdf:type owl:NamedIndividual ,
 harmoni:EDO rdf:type owl:NamedIndividual ,
                      dcat:Catalog ;
             harmoni:hasAccessTier harmoni:OpenAccess ;
-            dcterms:isPartOf harmoni:CEMS ;
             dcterms:publisher harmoni:JRC ;
             dcterms:spatial harmoni:Europe ;
             dcat:dataset harmoni:EDODroughtIndicators ;
@@ -625,8 +686,8 @@ harmoni:EDODroughtIndicators rdf:type owl:NamedIndividual ,
                              harmoni:hasAccessTier harmoni:OpenAccess ;
                              harmoni:relevantToHazard harmoni:Drought ,
                                                       harmoni:Wildfire ;
-                             harmoni:usedInUseCase harmoni:UC1 ,
-                                                   harmoni:UC5 ;
+                             harmoni:relevantToUseCase harmoni:UC1 ,
+                                                       harmoni:UC5 ;
                              dcterms:publisher harmoni:JRC ;
                              dcterms:spatial harmoni:Europe ;
                              dcat:theme harmoni:DroughtVegetation ;
@@ -645,7 +706,6 @@ harmoni:EEA rdf:type owl:NamedIndividual ,
 harmoni:EFAS rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:PartiallyOpenAccess ;
-             dcterms:isPartOf harmoni:CEMS ;
              dcterms:publisher harmoni:JRC ;
              dcterms:spatial harmoni:Europe ;
              dcat:dataset harmoni:EFASForecast ;
@@ -659,9 +719,9 @@ harmoni:EFASForecast rdf:type owl:NamedIndividual ,
                               dcat:Dataset ;
                      harmoni:hasAccessTier harmoni:PartiallyOpenAccess ;
                      harmoni:relevantToHazard harmoni:Flood ;
-                     harmoni:usedInUseCase harmoni:UC3 ,
-                                           harmoni:UC4 ,
-                                           harmoni:UC5 ;
+                     harmoni:relevantToUseCase harmoni:UC3 ,
+                                               harmoni:UC4 ,
+                                               harmoni:UC5 ;
                      dcterms:publisher harmoni:JRC ;
                      dcterms:spatial harmoni:Europe ;
                      dcat:theme harmoni:HydroObsFloodForecast ;
@@ -672,7 +732,6 @@ harmoni:EFASForecast rdf:type owl:NamedIndividual ,
 harmoni:EFFIS rdf:type owl:NamedIndividual ,
                        dcat:Catalog ;
               harmoni:hasAccessTier harmoni:OpenAccess ;
-              dcterms:isPartOf harmoni:CEMS ;
               dcterms:publisher harmoni:JRC ;
               dcterms:spatial harmoni:Europe ;
               dcat:dataset harmoni:EFFISActiveFires ,
@@ -688,7 +747,7 @@ harmoni:EFFISActiveFires rdf:type owl:NamedIndividual ,
                                   dcat:Dataset ;
                          harmoni:hasAccessTier harmoni:OpenAccess ;
                          harmoni:relevantToHazard harmoni:Wildfire ;
-                         harmoni:usedInUseCase harmoni:UC1 ;
+                         harmoni:relevantToUseCase harmoni:UC1 ;
                          dcterms:publisher harmoni:JRC ;
                          dcterms:spatial harmoni:Europe ;
                          dcat:theme harmoni:WildfireFireWeather ;
@@ -700,7 +759,7 @@ harmoni:EFFISBurntAreas rdf:type owl:NamedIndividual ,
                                  dcat:Dataset ;
                         harmoni:hasAccessTier harmoni:OpenAccess ;
                         harmoni:relevantToHazard harmoni:Wildfire ;
-                        harmoni:usedInUseCase harmoni:UC1 ;
+                        harmoni:relevantToUseCase harmoni:UC1 ;
                         dcterms:publisher harmoni:JRC ;
                         dcterms:spatial harmoni:Europe ;
                         dcat:theme harmoni:WildfireFireWeather ;
@@ -712,7 +771,7 @@ harmoni:EFFISFireDanger rdf:type owl:NamedIndividual ,
                                  dcat:Dataset ;
                         harmoni:hasAccessTier harmoni:OpenAccess ;
                         harmoni:relevantToHazard harmoni:Wildfire ;
-                        harmoni:usedInUseCase harmoni:UC1 ;
+                        harmoni:relevantToUseCase harmoni:UC1 ;
                         dcterms:publisher harmoni:JRC ;
                         dcterms:spatial harmoni:Europe ;
                         dcat:theme harmoni:WildfireFireWeather ;
@@ -724,7 +783,7 @@ harmoni:EFFISFireHistory rdf:type owl:NamedIndividual ,
                                   dcat:Dataset ;
                          harmoni:hasAccessTier harmoni:OpenAccess ;
                          harmoni:relevantToHazard harmoni:Wildfire ;
-                         harmoni:usedInUseCase harmoni:UC1 ;
+                         harmoni:relevantToUseCase harmoni:UC1 ;
                          dcterms:publisher harmoni:JRC ;
                          dcterms:spatial harmoni:Europe ;
                          dcat:theme harmoni:HistoricalDisasterRecords ;
@@ -736,11 +795,25 @@ harmoni:EGIF rdf:type owl:NamedIndividual ,
                       dcat:Dataset ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
              harmoni:relevantToHazard harmoni:Wildfire ;
-             harmoni:usedInUseCase harmoni:UC1 ;
+             harmoni:relevantToUseCase harmoni:UC1 ;
              dcterms:publisher harmoni:MITECO ;
              dcterms:spatial harmoni:Spain ;
              dcat:theme harmoni:HistoricalDisasterRecords ;
              dcterms:title "General Statistics of Forest Fires"@en .
+
+
+###  http://harmoni-project.eu/ontology#EGMS
+harmoni:EGMS rdf:type owl:NamedIndividual ,
+                      dcat:Dataset ;
+             harmoni:hasAccessTier harmoni:OpenAccess ;
+             harmoni:relevantToHazard harmoni:Earthquake ;
+             harmoni:relevantToUseCase harmoni:UC4 ;
+             dcterms:publisher harmoni:EEA ;
+             dcterms:spatial harmoni:Europe ;
+             dcat:theme harmoni:DamSafetyMonitoring ,
+                        harmoni:SeismicGroundMotion ;
+             dcterms:description "Ground-motion and displacement measurements derived from Sentinel-1 InSAR, relevant to UC4 for satellite-based deformation monitoring of the Ancipa and Pozzillo dams. Freely accessible under the Copernicus full, free and open-access policy."@en ;
+             dcterms:title "European Ground Motion Service (EGMS)"@en .
 
 
 ###  http://harmoni-project.eu/ontology#ELGA
@@ -755,7 +828,7 @@ harmoni:ELGADamageRecords rdf:type owl:NamedIndividual ,
                                    dcat:Dataset ;
                           harmoni:hasAccessTier harmoni:PartiallyOpenAccess ;
                           harmoni:relevantToHazard harmoni:Flood ;
-                          harmoni:usedInUseCase harmoni:UC5 ;
+                          harmoni:relevantToUseCase harmoni:UC5 ;
                           dcterms:publisher harmoni:ELGA ;
                           dcterms:spatial harmoni:Greece ;
                           dcat:theme harmoni:HistoricalDisasterRecords ;
@@ -780,10 +853,10 @@ harmoni:EMARSRecords rdf:type owl:NamedIndividual ,
                               dcat:Dataset ;
                      harmoni:hasAccessTier harmoni:OpenAccess ;
                      harmoni:relevantToHazard harmoni:IndustrialAccident ;
-                     harmoni:usedInUseCase harmoni:UC1 ,
-                                           harmoni:UC2 ,
-                                           harmoni:UC3 ,
-                                           harmoni:UC5 ;
+                     harmoni:relevantToUseCase harmoni:UC1 ,
+                                               harmoni:UC2 ,
+                                               harmoni:UC3 ,
+                                               harmoni:UC5 ;
                      dcterms:publisher harmoni:EEA ;
                      dcterms:spatial harmoni:Europe ;
                      dcat:theme harmoni:IndustrialAccidentRecords ;
@@ -805,11 +878,11 @@ harmoni:EMDAT rdf:type owl:NamedIndividual ,
 harmoni:EMDATRecords rdf:type owl:NamedIndividual ,
                               dcat:Dataset ;
                      harmoni:hasAccessTier harmoni:OpenAccess ;
-                     harmoni:usedInUseCase harmoni:UC1 ,
-                                           harmoni:UC2 ,
-                                           harmoni:UC3 ,
-                                           harmoni:UC4 ,
-                                           harmoni:UC5 ;
+                     harmoni:relevantToUseCase harmoni:UC1 ,
+                                               harmoni:UC2 ,
+                                               harmoni:UC3 ,
+                                               harmoni:UC4 ,
+                                               harmoni:UC5 ;
                      dcterms:publisher harmoni:CRED ;
                      dcterms:spatial harmoni:Global ;
                      dcat:theme harmoni:HistoricalDisasterRecords ;
@@ -828,7 +901,7 @@ harmoni:EMSCCatalogue rdf:type owl:NamedIndividual ,
                                dcat:Dataset ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
                       harmoni:relevantToHazard harmoni:Earthquake ;
-                      harmoni:usedInUseCase harmoni:UC2 ;
+                      harmoni:relevantToUseCase harmoni:UC2 ;
                       dcterms:publisher harmoni:EMSC ;
                       dcterms:spatial harmoni:Europe ;
                       dcat:theme harmoni:SeismicGroundMotion ;
@@ -841,7 +914,7 @@ harmoni:EMSN184 rdf:type owl:NamedIndividual ,
                          dcat:Dataset ;
                 harmoni:hasAccessTier harmoni:OpenAccess ;
                 harmoni:relevantToHazard harmoni:Flood ;
-                harmoni:usedInUseCase harmoni:UC5 ;
+                harmoni:relevantToUseCase harmoni:UC5 ;
                 dcterms:publisher harmoni:JRC ;
                 dcterms:spatial harmoni:Greece ;
                 dcat:theme harmoni:OperationalDisasterMapping ;
@@ -853,7 +926,7 @@ harmoni:EMSR465 rdf:type owl:NamedIndividual ,
                          dcat:Dataset ;
                 harmoni:hasAccessTier harmoni:OpenAccess ;
                 harmoni:relevantToHazard harmoni:Flood ;
-                harmoni:usedInUseCase harmoni:UC5 ;
+                harmoni:relevantToUseCase harmoni:UC5 ;
                 dcterms:publisher harmoni:JRC ;
                 dcterms:spatial harmoni:Greece ;
                 dcat:theme harmoni:OperationalDisasterMapping ;
@@ -865,7 +938,7 @@ harmoni:EMSR692 rdf:type owl:NamedIndividual ,
                          dcat:Dataset ;
                 harmoni:hasAccessTier harmoni:OpenAccess ;
                 harmoni:relevantToHazard harmoni:Flood ;
-                harmoni:usedInUseCase harmoni:UC5 ;
+                harmoni:relevantToUseCase harmoni:UC5 ;
                 dcterms:publisher harmoni:JRC ;
                 dcterms:spatial harmoni:Greece ;
                 dcat:theme harmoni:OperationalDisasterMapping ;
@@ -884,7 +957,7 @@ harmoni:EPOSICSC rdf:type owl:NamedIndividual ,
                           dcat:DataService ;
                  harmoni:hasAccessTier harmoni:OpenAccess ;
                  harmoni:relevantToHazard harmoni:Earthquake ;
-                 harmoni:usedInUseCase harmoni:UC2 ;
+                 harmoni:relevantToUseCase harmoni:UC2 ;
                  dcterms:publisher harmoni:EPOS ;
                  dcterms:spatial harmoni:Europe ;
                  dcat:theme harmoni:SeismicGroundMotion ;
@@ -897,9 +970,9 @@ harmoni:EPOSICSC rdf:type owl:NamedIndividual ,
 harmoni:ERA5 rdf:type owl:NamedIndividual ,
                       dcat:Dataset ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             harmoni:usedInUseCase harmoni:UC3 ,
-                                   harmoni:UC4 ,
-                                   harmoni:UC5 ;
+             harmoni:relevantToUseCase harmoni:UC3 ,
+                                       harmoni:UC4 ,
+                                       harmoni:UC5 ;
              dcterms:publisher harmoni:ECMWF ;
              dcterms:spatial harmoni:Global ;
              dcat:theme harmoni:ClimateReanalysisProjection ;
@@ -910,8 +983,8 @@ harmoni:ERA5 rdf:type owl:NamedIndividual ,
 harmoni:ERA5Land rdf:type owl:NamedIndividual ,
                           dcat:Dataset ;
                  harmoni:hasAccessTier harmoni:OpenAccess ;
-                 harmoni:usedInUseCase harmoni:UC3 ,
-                                       harmoni:UC4 ;
+                 harmoni:relevantToUseCase harmoni:UC3 ,
+                                           harmoni:UC4 ;
                  dcterms:publisher harmoni:ECMWF ;
                  dcterms:spatial harmoni:Global ;
                  dcat:theme harmoni:ClimateReanalysisProjection ;
@@ -959,11 +1032,11 @@ harmoni:EurostatDatabase rdf:type owl:NamedIndividual ,
 harmoni:EurostatStatistics rdf:type owl:NamedIndividual ,
                                     dcat:Dataset ;
                            harmoni:hasAccessTier harmoni:OpenAccess ;
-                           harmoni:usedInUseCase harmoni:UC1 ,
-                                                 harmoni:UC2 ,
-                                                 harmoni:UC3 ,
-                                                 harmoni:UC4 ,
-                                                 harmoni:UC5 ;
+                           harmoni:relevantToUseCase harmoni:UC1 ,
+                                                     harmoni:UC2 ,
+                                                     harmoni:UC3 ,
+                                                     harmoni:UC4 ,
+                                                     harmoni:UC5 ;
                            dcterms:publisher harmoni:Eurostat ;
                            dcterms:spatial harmoni:Europe ;
                            dcat:theme harmoni:PopulationDemographics ;
@@ -989,6 +1062,18 @@ harmoni:Global rdf:type owl:NamedIndividual ,
                rdfs:label "global coverage"@en .
 
 
+###  http://harmoni-project.eu/ontology#GrandiDigheItaliane
+harmoni:GrandiDigheItaliane rdf:type owl:NamedIndividual ,
+                                     dcat:Dataset ;
+                            harmoni:hasAccessTier harmoni:OpenAccess ;
+                            harmoni:relevantToUseCase harmoni:UC4 ;
+                            dcterms:publisher harmoni:DGDighe ;
+                            dcterms:spatial harmoni:Italy ;
+                            dcat:theme harmoni:DamSafetyMonitoring ;
+                            dcterms:description "Ministry open-data dataset of Italian large dams, available in CSV and XLSX formats. Temporal coverage is older than the annual Registry. Licence conditions on the MIT open-data portal have not been verified."@en ;
+                            dcterms:title "Grandi dighe italiane"@en .
+
+
 ###  http://harmoni-project.eu/ontology#Greece
 harmoni:Greece rdf:type owl:NamedIndividual ,
                         harmoni:Country ;
@@ -1005,7 +1090,7 @@ harmoni:HCMR rdf:type owl:NamedIndividual ,
 ###  http://harmoni-project.eu/ontology#HNMS
 harmoni:HNMS rdf:type owl:NamedIndividual ,
                       foaf:Organization ;
-             rdfs:label "EMY, Hellenic National Meteorological Service"@en ;
+             rdfs:label "HNMS, Hellenic National Meteorological Service"@en ;
              foaf:homepage <https://www.emy.gr/> .
 
 
@@ -1014,11 +1099,11 @@ harmoni:HNMSForecasts rdf:type owl:NamedIndividual ,
                                dcat:Dataset ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
                       harmoni:relevantToHazard harmoni:Flood ;
-                      harmoni:usedInUseCase harmoni:UC5 ;
+                      harmoni:relevantToUseCase harmoni:UC5 ;
                       dcterms:publisher harmoni:HNMS ;
                       dcterms:spatial harmoni:Greece ;
                       dcat:theme harmoni:MeteoObsForecast ;
-                      dcterms:title "EMY forecasts, climatological data and meteorological warnings"@en ;
+                      dcterms:title "HNMS forecasts, climatological data and meteorological warnings"@en ;
                       dcat:landingPage <https://www.emy.gr/> .
 
 
@@ -1026,8 +1111,8 @@ harmoni:HNMSForecasts rdf:type owl:NamedIndividual ,
 harmoni:HRLImperviousness rdf:type owl:NamedIndividual ,
                                    dcat:Dataset ;
                           harmoni:hasAccessTier harmoni:OpenAccess ;
-                          harmoni:usedInUseCase harmoni:UC2 ,
-                                                harmoni:UC3 ;
+                          harmoni:relevantToUseCase harmoni:UC2 ,
+                                                    harmoni:UC3 ;
                           dcterms:publisher harmoni:EEA ;
                           dcterms:spatial harmoni:Europe ;
                           dcat:theme harmoni:LandCoverUse ;
@@ -1039,9 +1124,9 @@ harmoni:HRLWaterWetness rdf:type owl:NamedIndividual ,
                                  dcat:Dataset ;
                         harmoni:hasAccessTier harmoni:OpenAccess ;
                         harmoni:relevantToHazard harmoni:Flood ;
-                        harmoni:usedInUseCase harmoni:UC3 ,
-                                              harmoni:UC4 ,
-                                              harmoni:UC5 ;
+                        harmoni:relevantToUseCase harmoni:UC3 ,
+                                                  harmoni:UC4 ,
+                                                  harmoni:UC5 ;
                         dcterms:publisher harmoni:EEA ;
                         dcterms:spatial harmoni:Europe ;
                         dcat:theme harmoni:LandCoverUse ;
@@ -1052,6 +1137,7 @@ harmoni:HRLWaterWetness rdf:type owl:NamedIndividual ,
 harmoni:HistoricalDisasterRecords rdf:type owl:NamedIndividual ,
                                            skos:Concept ;
                                   skos:inScheme harmoni:DataFamilyScheme ;
+                                  skos:topConceptOf harmoni:DataFamilyScheme ;
                                   skos:definition "International and EU-level historical event archives."@en ;
                                   skos:prefLabel "historical disaster records"@en .
 
@@ -1060,6 +1146,7 @@ harmoni:HistoricalDisasterRecords rdf:type owl:NamedIndividual ,
 harmoni:HydroObsFloodForecast rdf:type owl:NamedIndividual ,
                                        skos:Concept ;
                               skos:inScheme harmoni:DataFamilyScheme ;
+                              skos:topConceptOf harmoni:DataFamilyScheme ;
                               skos:definition "River discharge, water levels, flood probability, flood hazard and risk maps."@en ;
                               skos:prefLabel "hydrological observations and flood forecasting"@en .
 
@@ -1068,7 +1155,7 @@ harmoni:HydroObsFloodForecast rdf:type owl:NamedIndividual ,
 harmoni:IGNTransportNetwork rdf:type owl:NamedIndividual ,
                                      dcat:Dataset ;
                             harmoni:hasAccessTier harmoni:OpenAccess ;
-                            harmoni:usedInUseCase harmoni:UC1 ;
+                            harmoni:relevantToUseCase harmoni:UC1 ;
                             dcterms:publisher harmoni:CNIG ;
                             dcterms:spatial harmoni:Spain ;
                             dcat:theme harmoni:CriticalInfrastructureInventory ;
@@ -1087,27 +1174,12 @@ harmoni:INHGAHydrologicalData rdf:type owl:NamedIndividual ,
                                        dcat:Dataset ;
                               harmoni:hasAccessTier harmoni:OpenAccess ;
                               harmoni:relevantToHazard harmoni:Flood ;
-                              harmoni:usedInUseCase harmoni:UC3 ;
+                              harmoni:relevantToUseCase harmoni:UC3 ;
                               dcterms:publisher harmoni:INHGA ;
                               dcterms:spatial harmoni:Romania ;
                               dcat:theme harmoni:HydroObsFloodForecast ;
                               dcterms:title "INHGA river level, flow and flood-wave data"@en ;
                               dcat:landingPage <https://www.inhga.ro/> .
-
-
-###  http://harmoni-project.eu/ontology#INSPIREGeoportal
-harmoni:INSPIREGeoportal rdf:type owl:NamedIndividual ,
-                                  dcat:Catalog ;
-                         harmoni:hasAccessTier harmoni:OpenAccess ;
-                         dcterms:publisher harmoni:JRC ;
-                         dcterms:spatial harmoni:Europe ;
-                         dcat:dataset harmoni:ANMMonitoringNetwork ,
-                                      harmoni:RomanianElectricityTransmissionNetwork ,
-                                      harmoni:RomanianHydrographyNetwork ,
-                                      harmoni:RomanianRoadTransportNetwork ;
-                         dcterms:description "Federates standardised geospatial metadata published by EU Member States. Used as a discovery mechanism for national datasets."@en ;
-                         dcterms:title "INSPIRE Geoportal"@en ;
-                         dcat:landingPage <https://inspire-geoportal.ec.europa.eu/> .
 
 
 ###  http://harmoni-project.eu/ontology#IndustrialAccident
@@ -1120,6 +1192,7 @@ harmoni:IndustrialAccident rdf:type owl:NamedIndividual ,
 harmoni:IndustrialAccidentRecords rdf:type owl:NamedIndividual ,
                                            skos:Concept ;
                                   skos:inScheme harmoni:DataFamilyScheme ;
+                                  skos:topConceptOf harmoni:DataFamilyScheme ;
                                   skos:definition "EU Major Accident Reporting System and industrial accident databases."@en ;
                                   skos:prefLabel "industrial and major-accident records"@en .
 
@@ -1136,12 +1209,24 @@ harmoni:InundatiiPortal rdf:type owl:NamedIndividual ,
                                  dcat:Catalog ;
                         harmoni:hasAccessTier harmoni:OpenAccess ;
                         harmoni:relevantToHazard harmoni:Flood ;
-                        harmoni:usedInUseCase harmoni:UC3 ;
+                        harmoni:relevantToUseCase harmoni:UC3 ;
                         dcterms:publisher harmoni:ANAR ;
                         dcterms:spatial harmoni:Romania ;
                         dcat:theme harmoni:HydroObsFloodForecast ;
                         dcterms:title "Inundații.ro flood hazard and risk portal"@en ;
                         dcat:landingPage <https://inundatii.ro/> .
+
+
+###  http://harmoni-project.eu/ontology#ItalianDamRegistry
+harmoni:ItalianDamRegistry rdf:type owl:NamedIndividual ,
+                                    dcat:Dataset ;
+                           harmoni:hasAccessTier harmoni:OpenAccess ;
+                           harmoni:relevantToUseCase harmoni:UC4 ;
+                           dcterms:publisher harmoni:DGDighe ;
+                           dcterms:spatial harmoni:Italy ;
+                           dcat:theme harmoni:DamSafetyMonitoring ;
+                           dcterms:description "Official register of large dams under state competence, published annually and publicly accessible as a downloadable document. No explicit open-data licence is attached to the published register."@en ;
+                           dcterms:title "Italian Registry of Large Dams (Registro Italiano delle Grandi Dighe)"@en .
 
 
 ###  http://harmoni-project.eu/ontology#Italy
@@ -1161,6 +1246,7 @@ harmoni:JRC rdf:type owl:NamedIndividual ,
 harmoni:LandCoverUse rdf:type owl:NamedIndividual ,
                               skos:Concept ;
                      skos:inScheme harmoni:DataFamilyScheme ;
+                     skos:topConceptOf harmoni:DataFamilyScheme ;
                      skos:definition "European CORINE Land Cover, High Resolution Layers, Urban Atlas, Riparian Zones, Water and Wetness."@en ;
                      skos:prefLabel "land cover and land use"@en .
 
@@ -1169,7 +1255,7 @@ harmoni:LandCoverUse rdf:type owl:NamedIndividual ,
 harmoni:MDTPNOA rdf:type owl:NamedIndividual ,
                          dcat:Dataset ;
                 harmoni:hasAccessTier harmoni:OpenAccess ;
-                harmoni:usedInUseCase harmoni:UC1 ;
+                harmoni:relevantToUseCase harmoni:UC1 ;
                 dcterms:publisher harmoni:CNIG ;
                 dcterms:spatial harmoni:Spain ;
                 dcat:theme harmoni:TopographyElevation ;
@@ -1194,7 +1280,7 @@ harmoni:Malaga rdf:type owl:NamedIndividual ,
 harmoni:MedSeaProducts rdf:type owl:NamedIndividual ,
                                 dcat:Dataset ;
                        harmoni:hasAccessTier harmoni:OpenAccess ;
-                       harmoni:usedInUseCase harmoni:UC5 ;
+                       harmoni:relevantToUseCase harmoni:UC5 ;
                        dcterms:publisher harmoni:MercatorOcean ;
                        dcterms:spatial harmoni:Europe ;
                        dcat:theme harmoni:CoastalMarine ;
@@ -1212,6 +1298,7 @@ harmoni:MercatorOcean rdf:type owl:NamedIndividual ,
 harmoni:MeteoObsForecast rdf:type owl:NamedIndividual ,
                                   skos:Concept ;
                          skos:inScheme harmoni:DataFamilyScheme ;
+                         skos:topConceptOf harmoni:DataFamilyScheme ;
                          skos:definition "Real-time and historical observations of temperature, precipitation, wind, humidity and atmospheric pressure."@en ;
                          skos:prefLabel "meteorological observations and forecasts"@en .
 
@@ -1228,7 +1315,7 @@ harmoni:NOAMeteoObservations rdf:type owl:NamedIndividual ,
                                       dcat:Dataset ;
                              harmoni:hasAccessTier harmoni:OpenAccess ;
                              harmoni:relevantToHazard harmoni:Flood ;
-                             harmoni:usedInUseCase harmoni:UC5 ;
+                             harmoni:relevantToUseCase harmoni:UC5 ;
                              dcterms:publisher harmoni:NOA ;
                              dcterms:spatial harmoni:Greece ;
                              dcat:theme harmoni:MeteoObsForecast ;
@@ -1247,7 +1334,8 @@ harmoni:OSMFoundation rdf:type owl:NamedIndividual ,
 harmoni:OnDemandTacticalSAR rdf:type owl:NamedIndividual ,
                                      skos:Concept ;
                             skos:inScheme harmoni:DataFamilyScheme ;
-                            skos:definition "Airborne and UAV SAR. Higher-frequency bands such as Ku-band, event-driven tasking, sub-metre resolution. Distinguished from spaceborne Earth observation because tasking, spectral band, resolution and access model differ."@en ;
+                            skos:topConceptOf harmoni:DataFamilyScheme ;
+                            skos:definition "Airborne and UAV SAR with event-driven tasking, higher-frequency bands such as Ku-band and sub-metre resolution; distinct from spaceborne Earth observation in tasking, spectral band, resolution and access model."@en ;
                             skos:prefLabel "on-demand tactical SAR"@en .
 
 
@@ -1263,7 +1351,7 @@ harmoni:OpenStreetMap rdf:type owl:NamedIndividual ,
                                dcat:Dataset ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
                       harmoni:relevantToHazard harmoni:Flood ;
-                      harmoni:usedInUseCase harmoni:UC5 ;
+                      harmoni:relevantToUseCase harmoni:UC5 ;
                       dcterms:publisher harmoni:OSMFoundation ;
                       dcterms:spatial harmoni:Global ;
                       dcat:theme harmoni:CriticalInfrastructureInventory ;
@@ -1275,6 +1363,7 @@ harmoni:OpenStreetMap rdf:type owl:NamedIndividual ,
 harmoni:OperationalDisasterMapping rdf:type owl:NamedIndividual ,
                                             skos:Concept ;
                                    skos:inScheme harmoni:DataFamilyScheme ;
+                                   skos:topConceptOf harmoni:DataFamilyScheme ;
                                    skos:definition "Copernicus EMS Rapid Mapping and Risk and Recovery activations for specific events."@en ;
                                    skos:prefLabel "operational disaster mapping"@en .
 
@@ -1283,7 +1372,7 @@ harmoni:OperationalDisasterMapping rdf:type owl:NamedIndividual ,
 harmoni:POSEIDON rdf:type owl:NamedIndividual ,
                           dcat:DataService ;
                  harmoni:hasAccessTier harmoni:OpenAccess ;
-                 harmoni:usedInUseCase harmoni:UC5 ;
+                 harmoni:relevantToUseCase harmoni:UC5 ;
                  dcterms:publisher harmoni:HCMR ;
                  dcterms:spatial harmoni:Greece ;
                  dcat:theme harmoni:CoastalMarine ;
@@ -1302,6 +1391,7 @@ harmoni:PartiallyOpenAccess rdf:type owl:NamedIndividual ,
 harmoni:PopulationDemographics rdf:type owl:NamedIndividual ,
                                         skos:Concept ;
                                skos:inScheme harmoni:DataFamilyScheme ;
+                               skos:topConceptOf harmoni:DataFamilyScheme ;
                                skos:definition "Population density, household composition and socio-economic vulnerability."@en ;
                                skos:prefLabel "population and demographics"@en .
 
@@ -1325,11 +1415,11 @@ harmoni:REDIAMFirePerimeters rdf:type owl:NamedIndividual ,
                                       dcat:Dataset ;
                              harmoni:hasAccessTier harmoni:OpenAccess ;
                              harmoni:relevantToHazard harmoni:Wildfire ;
-                             harmoni:usedInUseCase harmoni:UC1 ;
+                             harmoni:relevantToUseCase harmoni:UC1 ;
                              dcterms:publisher harmoni:REDIAM ;
                              dcterms:spatial harmoni:Spain ;
                              dcat:theme harmoni:WildfireFireWeather ;
-                             dcterms:title "REDIAM regional Forest Fire Perimeters"@en ;
+                             dcterms:title "REDIAM Forest Fire Perimeters, Andalusia"@en ;
                              dcat:landingPage <https://portalrediam.cica.es/> .
 
 
@@ -1338,9 +1428,9 @@ harmoni:RiparianZones rdf:type owl:NamedIndividual ,
                                dcat:Dataset ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
                       harmoni:relevantToHazard harmoni:Flood ;
-                      harmoni:usedInUseCase harmoni:UC2 ,
-                                            harmoni:UC3 ,
-                                            harmoni:UC4 ;
+                      harmoni:relevantToUseCase harmoni:UC2 ,
+                                                harmoni:UC3 ,
+                                                harmoni:UC4 ;
                       dcterms:publisher harmoni:EEA ;
                       dcterms:spatial harmoni:Europe ;
                       dcat:theme harmoni:LandCoverUse ;
@@ -1358,8 +1448,7 @@ harmoni:RomanianElectricityTransmissionNetwork rdf:type owl:NamedIndividual ,
                                                         dcat:Dataset ;
                                                harmoni:hasAccessTier harmoni:OpenAccess ;
                                                harmoni:relevantToHazard harmoni:Flood ;
-                                               harmoni:usedInUseCase harmoni:UC3 ;
-                                               dcterms:isPartOf harmoni:INSPIREGeoportal ;
+                                               harmoni:relevantToUseCase harmoni:UC3 ;
                                                dcterms:publisher harmoni:Transelectrica ;
                                                dcterms:spatial harmoni:Romania ;
                                                dcat:theme harmoni:CriticalInfrastructureInventory ;
@@ -1371,8 +1460,7 @@ harmoni:RomanianHydrographyNetwork rdf:type owl:NamedIndividual ,
                                             dcat:Dataset ;
                                    harmoni:hasAccessTier harmoni:OpenAccess ;
                                    harmoni:relevantToHazard harmoni:Flood ;
-                                   harmoni:usedInUseCase harmoni:UC3 ;
-                                   dcterms:isPartOf harmoni:INSPIREGeoportal ;
+                                   harmoni:relevantToUseCase harmoni:UC3 ;
                                    dcterms:publisher harmoni:ANAR ;
                                    dcterms:spatial harmoni:Romania ;
                                    dcat:theme harmoni:HydroObsFloodForecast ;
@@ -1384,8 +1472,7 @@ harmoni:RomanianRoadTransportNetwork rdf:type owl:NamedIndividual ,
                                               dcat:Dataset ;
                                      harmoni:hasAccessTier harmoni:OpenAccess ;
                                      harmoni:relevantToHazard harmoni:Flood ;
-                                     harmoni:usedInUseCase harmoni:UC3 ;
-                                     dcterms:isPartOf harmoni:INSPIREGeoportal ;
+                                     harmoni:relevantToUseCase harmoni:UC3 ;
                                      dcterms:publisher harmoni:CNAIR ;
                                      dcterms:spatial harmoni:Romania ;
                                      dcat:theme harmoni:CriticalInfrastructureInventory ;
@@ -1396,6 +1483,7 @@ harmoni:RomanianRoadTransportNetwork rdf:type owl:NamedIndividual ,
 harmoni:SeismicGroundMotion rdf:type owl:NamedIndividual ,
                                      skos:Concept ;
                             skos:inScheme harmoni:DataFamilyScheme ;
+                            skos:topConceptOf harmoni:DataFamilyScheme ;
                             skos:definition "Earthquake catalogues, strong-motion records and seismic monitoring networks."@en ;
                             skos:prefLabel "seismic activity and ground motion"@en .
 
@@ -1404,9 +1492,9 @@ harmoni:SeismicGroundMotion rdf:type owl:NamedIndividual ,
 harmoni:Sentinel1 rdf:type owl:NamedIndividual ,
                            dcat:Dataset ;
                   harmoni:hasAccessTier harmoni:OpenAccess ;
-                  harmoni:usedInUseCase harmoni:UC1 ,
-                                        harmoni:UC2 ,
-                                        harmoni:UC5 ;
+                  harmoni:relevantToUseCase harmoni:UC1 ,
+                                            harmoni:UC2 ,
+                                            harmoni:UC5 ;
                   dcterms:publisher harmoni:EuropeanCommission ;
                   dcterms:spatial harmoni:Global ;
                   dcat:theme harmoni:SpaceborneEarthObservation ;
@@ -1417,9 +1505,9 @@ harmoni:Sentinel1 rdf:type owl:NamedIndividual ,
 harmoni:Sentinel2 rdf:type owl:NamedIndividual ,
                            dcat:Dataset ;
                   harmoni:hasAccessTier harmoni:OpenAccess ;
-                  harmoni:usedInUseCase harmoni:UC1 ,
-                                        harmoni:UC2 ,
-                                        harmoni:UC5 ;
+                  harmoni:relevantToUseCase harmoni:UC1 ,
+                                            harmoni:UC2 ,
+                                            harmoni:UC5 ;
                   dcterms:publisher harmoni:EuropeanCommission ;
                   dcterms:spatial harmoni:Global ;
                   dcat:theme harmoni:SpaceborneEarthObservation ;
@@ -1430,8 +1518,8 @@ harmoni:Sentinel2 rdf:type owl:NamedIndividual ,
 harmoni:Sentinel3 rdf:type owl:NamedIndividual ,
                            dcat:Dataset ;
                   harmoni:hasAccessTier harmoni:OpenAccess ;
-                  harmoni:usedInUseCase harmoni:UC1 ,
-                                        harmoni:UC2 ;
+                  harmoni:relevantToUseCase harmoni:UC1 ,
+                                            harmoni:UC2 ;
                   dcterms:publisher harmoni:EuropeanCommission ;
                   dcterms:spatial harmoni:Global ;
                   dcat:theme harmoni:SpaceborneEarthObservation ;
@@ -1449,6 +1537,7 @@ harmoni:SimetoEtna rdf:type owl:NamedIndividual ,
 harmoni:SpaceborneEarthObservation rdf:type owl:NamedIndividual ,
                                             skos:Concept ;
                                    skos:inScheme harmoni:DataFamilyScheme ;
+                                   skos:topConceptOf harmoni:DataFamilyScheme ;
                                    skos:definition "Optical and SAR imagery from satellite platforms. C-band SAR, broad-area coverage, backbone monitoring and damage assessment."@en ;
                                    skos:prefLabel "spaceborne Earth observation"@en .
 
@@ -1464,7 +1553,7 @@ harmoni:TADAS rdf:type owl:NamedIndividual ,
                        dcat:Dataset ;
               harmoni:hasAccessTier harmoni:OpenAccess ;
               harmoni:relevantToHazard harmoni:Earthquake ;
-              harmoni:usedInUseCase harmoni:UC2 ;
+              harmoni:relevantToUseCase harmoni:UC2 ;
               dcterms:publisher harmoni:AFAD ;
               dcterms:spatial harmoni:Turkiye ;
               dcat:theme harmoni:SeismicGroundMotion ;
@@ -1478,7 +1567,7 @@ harmoni:TacticalUAVSAR rdf:type owl:NamedIndividual ,
                                 dcat:Dataset ;
                        harmoni:hasAccessTier harmoni:InstitutionalAccess ;
                        harmoni:relevantToHazard harmoni:Earthquake ;
-                       harmoni:usedInUseCase harmoni:UC2 ;
+                       harmoni:relevantToUseCase harmoni:UC2 ;
                        dcterms:spatial harmoni:Turkiye ;
                        dcat:theme harmoni:OnDemandTacticalSAR ;
                        dcterms:description "On-demand tactical imagery in higher-frequency bands such as Ku-band, with event-driven tasking at sub-metre resolution. Held by the relevant national authorities and not openly catalogued."@en ;
@@ -1496,6 +1585,7 @@ harmoni:Thessaly rdf:type owl:NamedIndividual ,
 harmoni:TopographyElevation rdf:type owl:NamedIndividual ,
                                      skos:Concept ;
                             skos:inScheme harmoni:DataFamilyScheme ;
+                            skos:topConceptOf harmoni:DataFamilyScheme ;
                             skos:definition "Digital terrain models, surface elevation and LiDAR point clouds."@en ;
                             skos:prefLabel "topography and elevation"@en .
 
@@ -1518,7 +1608,7 @@ harmoni:TurkStat rdf:type owl:NamedIndividual ,
 harmoni:TurkStatMEDAS rdf:type owl:NamedIndividual ,
                                dcat:Dataset ;
                       harmoni:hasAccessTier harmoni:OpenAccess ;
-                      harmoni:usedInUseCase harmoni:UC2 ;
+                      harmoni:relevantToUseCase harmoni:UC2 ;
                       dcterms:publisher harmoni:TurkStat ;
                       dcterms:spatial harmoni:Turkiye ;
                       dcat:theme harmoni:PopulationDemographics ;
@@ -1578,7 +1668,7 @@ harmoni:UC5 rdf:type owl:NamedIndividual ,
 harmoni:UC6 rdf:type owl:NamedIndividual ,
                      harmoni:UseCase ;
             dcterms:spatial harmoni:Europe ;
-            rdfs:comment "Still under definition. Data requirements are cross-cutting rather than tied to a specific national territory."@en ;
+            rdfs:comment "Use case under definition at the time of this release. Data requirements are cross-cutting rather than tied to a specific national territory."@en ;
             rdfs:label "UC6 cross-border scenario"@en .
 
 
@@ -1587,7 +1677,7 @@ harmoni:UWWTD rdf:type owl:NamedIndividual ,
                        dcat:Dataset ;
               harmoni:hasAccessTier harmoni:OpenAccess ;
               harmoni:relevantToHazard harmoni:Flood ;
-              harmoni:usedInUseCase harmoni:UC3 ;
+              harmoni:relevantToUseCase harmoni:UC3 ;
               dcterms:publisher harmoni:EEA ;
               dcterms:spatial harmoni:Europe ;
               dcat:theme harmoni:CriticalInfrastructureInventory ;
@@ -1598,25 +1688,18 @@ harmoni:UWWTD rdf:type owl:NamedIndividual ,
 harmoni:UrbanAtlas rdf:type owl:NamedIndividual ,
                             dcat:Dataset ;
                    harmoni:hasAccessTier harmoni:OpenAccess ;
-                   harmoni:usedInUseCase harmoni:UC2 ,
-                                         harmoni:UC3 ;
+                   harmoni:relevantToUseCase harmoni:UC2 ,
+                                             harmoni:UC3 ;
                    dcterms:publisher harmoni:EEA ;
                    dcterms:spatial harmoni:Europe ;
                    dcat:theme harmoni:LandCoverUse ;
                    dcterms:title "Urban Atlas"@en .
 
 
-###  http://harmoni-project.eu/ontology#VolcanicActivity
-harmoni:VolcanicActivity rdf:type owl:NamedIndividual ,
-                                  harmoni:NaturalHazard ;
-                         rdfs:label "volcanic activity"@en .
-
-
 ###  http://harmoni-project.eu/ontology#WISE
 harmoni:WISE rdf:type owl:NamedIndividual ,
                       dcat:Catalog ;
              harmoni:hasAccessTier harmoni:OpenAccess ;
-             harmoni:usedInUseCase harmoni:UC3 ;
              dcterms:publisher harmoni:EEA ;
              dcterms:spatial harmoni:Europe ;
              dcat:dataset harmoni:UWWTD ;
@@ -1634,67 +1717,6 @@ harmoni:Wildfire rdf:type owl:NamedIndividual ,
 harmoni:WildfireFireWeather rdf:type owl:NamedIndividual ,
                                      skos:Concept ;
                             skos:inScheme harmoni:DataFamilyScheme ;
+                            skos:topConceptOf harmoni:DataFamilyScheme ;
                             skos:definition "Active fire detection, burned-area mapping, fire danger forecasts and historical fire databases."@en ;
                             skos:prefLabel "wildfire activity and fire weather"@en .
-
-
-###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
-
-
-#################################################################
-#    Added 24 August 2026, dam safety monitoring family and sources
-#################################################################
-
-###  http://harmoni-project.eu/ontology#DamSafetyMonitoring
-harmoni:DamSafetyMonitoring rdf:type owl:NamedIndividual ,
-                                     skos:Concept ;
-                            skos:inScheme harmoni:DataFamilyScheme ;
-                            skos:definition "Dam registries and inventories, deformation and displacement measurements, reservoir levels, and periodic safety assessment records."@en ;
-                            skos:prefLabel "dam safety monitoring"@en .
-
-
-###  http://harmoni-project.eu/ontology#DGDighe
-harmoni:DGDighe rdf:type owl:NamedIndividual ,
-                         foaf:Organization ;
-                rdfs:label "Directorate General for Dams and Water Infrastructure, Ministry of Infrastructure and Transport, Italy"@en ;
-                foaf:homepage <https://dgdighe.mit.gov.it/> .
-
-
-###  http://harmoni-project.eu/ontology#EGMS
-harmoni:EGMS rdf:type owl:NamedIndividual ,
-                      dcat:Dataset ;
-             harmoni:hasAccessTier harmoni:OpenAccess ;
-             harmoni:relevantToHazard harmoni:Earthquake ,
-                                      harmoni:VolcanicActivity ;
-             harmoni:usedInUseCase harmoni:UC4 ;
-             dcterms:isPartOf harmoni:CLMS ;
-             dcterms:publisher harmoni:EEA ;
-             dcterms:spatial harmoni:Europe ;
-             dcat:theme harmoni:DamSafetyMonitoring ,
-                        harmoni:SeismicGroundMotion ;
-             dcterms:description "Ground-motion and displacement measurements derived from Sentinel-1 InSAR, used in UC4 for satellite-based deformation monitoring of the Ancipa and Pozzillo dams. Freely accessible under the Copernicus full, free and open-access policy."@en ;
-             dcterms:title "European Ground Motion Service (EGMS)"@en .
-
-
-###  http://harmoni-project.eu/ontology#ItalianDamRegistry
-harmoni:ItalianDamRegistry rdf:type owl:NamedIndividual ,
-                                    dcat:Dataset ;
-                           harmoni:hasAccessTier harmoni:OpenAccess ;
-                           harmoni:usedInUseCase harmoni:UC4 ;
-                           dcterms:publisher harmoni:DGDighe ;
-                           dcterms:spatial harmoni:Italy ;
-                           dcat:theme harmoni:DamSafetyMonitoring ;
-                           dcterms:description "Official register of large dams under state competence, published annually and publicly accessible as a downloadable document. No explicit open-data licence is attached to the published register."@en ;
-                           dcterms:title "Italian Registry of Large Dams (Registro Italiano delle Grandi Dighe)"@en .
-
-
-###  http://harmoni-project.eu/ontology#GrandiDigheItaliane
-harmoni:GrandiDigheItaliane rdf:type owl:NamedIndividual ,
-                                     dcat:Dataset ;
-                            harmoni:hasAccessTier harmoni:OpenAccess ;
-                            harmoni:usedInUseCase harmoni:UC4 ;
-                            dcterms:publisher harmoni:DGDighe ;
-                            dcterms:spatial harmoni:Italy ;
-                            dcat:theme harmoni:DamSafetyMonitoring ;
-                            dcterms:description "Ministry open-data dataset of Italian large dams, available in CSV and XLSX formats. Temporal coverage is older than the annual Registry. Licence to be confirmed on the MIT open-data portal."@en ;
-                            dcterms:title "Grandi dighe italiane"@en .
