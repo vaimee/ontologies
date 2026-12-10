@@ -12,15 +12,16 @@
 
 <http://harmoni-project.eu/ontology> rdf:type owl:Ontology ;
                                       owl:versionIRI <http://harmoni-project.eu/ontology/1.1.0> ;
-                                      dcterms:abstract "Taxonomy of data sources for the HARMONI project, mapping open-access and institutional datasets, catalogues and services to use cases, hazards, publishers, data type families and access conditions."@en ;
+                                      dcterms:abstract "Taxonomy of data sources for the HARMONI project, mapping open-access and institutional datasets, catalogues and services to use cases, hazards, publishers, data type families and access conditions. Project website: https://harmoni-project.eu/. Funded by the European Union under the grant agreement number 101225916. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union. Neither the European Union nor the granting authority can be held responsible for them."@en ;
                                       dcterms:created "2026-06-24"^^xsd:date ;
                                       dcterms:contributor "Luca Roffia" ,
                                                           "Bita Alaee" ;
                                       dcterms:creator "VAIMEE" ;
-                                      dcterms:description "Taxonomy of data type families relevant to the HARMONI project, with the open-access and institutional data sources mapped to each of the six HARMONI use cases, their publishers, thematic classification and access conditions. Supports Section 5.5 of Deliverable D1.1 and provides the initial structure for the HARMONI Knowledge Graph developed in T1.4."@en ;
+                                      dcterms:description "Taxonomy of data type families relevant to the HARMONI project, with the open-access and institutional data sources mapped to each of the six HARMONI use cases, their publishers, thematic classification and access conditions. Supports Section 5.5 of Deliverable D1.1 and provides the initial structure for the HARMONI Knowledge Graph developed in T1.4." ;
                                       dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
                                       dcterms:source "HARMONI Deliverable D1.1, Section 5.5"@en ;
                                       dcterms:title "HARMONI Data Source Ontology"@en ;
+                                      rdfs:seeAlso <https://harmoni-project.eu/> ;
                                       owl:versionInfo "1.1.0" .
 
 #################################################################
